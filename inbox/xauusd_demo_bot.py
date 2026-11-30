@@ -471,7 +471,7 @@ class Bot:
             adds=0, last_add_bar_time=None, add_bar_time=None, pos_ids=[],
             be_tp=None, trail_level=None, trail_on=False,
             peak=None, max_float_loss=0.0, max_float_profit=0.0,
-            spreads=[spread], bars_held=0,
+            spread_sum=float(spread), spread_n=1, bars_held=0,
         )
         append_row(f"{self.log}_orders.csv", ORDER_COLS, dict(
             utc=now_utc(), cycle_id=cid, action="OPEN", dir="BUY" if direction > 0 else "SELL",
@@ -517,7 +517,9 @@ class Bot:
         be = avg + d * (target / tot_oz)
         cy["be_tp"] = be
         cy["avg_entry"] = avg
-        for p in positions:
+        if not self.dry:
+            time.sleep(0.8)
+        for p in my_positions(self.cfg["SYMBOL"], self.magic):
             set_tp(self.cfg["SYMBOL"], p, be, self.dry)
         append_row(f"{self.log}_orders.csv", ORDER_COLS, dict(
             utc=now_utc(), cycle_id=cy["id"], action="ADD", dir="BUY" if d > 0 else "SELL",
@@ -590,7 +592,7 @@ class Bot:
             be_same_bar=self._be_same_bar(cy),
             max_float_loss=round(cy["max_float_loss"], 2),
             max_float_profit=round(cy["max_float_profit"], 2),
-            avg_spread=round(sum(cy["spreads"]) / max(len(cy["spreads"]), 1), 3),
+            avg_spread=round(cy["spread_sum"] / max(cy["spread_n"], 1), 3),
             equity_after=round(ai.equity, 2), note=note))
         print(f"[{now_utc()}] 청산 {reason} · 손익 ${gross + swap + comm:+.2f} · {cy['adds']}회 물타기")
         self.st["cycle"] = None
@@ -614,6 +616,13 @@ class Bot:
     def current_bar_time(self):
         r = bars(self.cfg["SYMBOL"], self.tf, 3)
         return int(r["time"][-1]) if r is not None else None
+
+    def save_throttled(self, every=30):
+        """매 틱 저장하면 파일이 조각나므로 30초에 한 번만 기록."""
+        now = time.time()
+        if now - getattr(self, "_last_save", 0.0) >= every:
+            save_state(self.state_path, self.st)
+            self._last_save = now
 
     # ---------- 한 바퀴 ----------
     def step(self):
@@ -648,7 +657,8 @@ class Bot:
             pnl = cycle_pnl(positions)
             cy["max_float_loss"] = min(cy["max_float_loss"], pnl)
             cy["max_float_profit"] = max(cy["max_float_profit"], pnl)
-            cy["spreads"].append(spread)
+            cy["spread_sum"] = cy.get("spread_sum", 0.0) + spread
+            cy["spread_n"] = cy.get("spread_n", 0) + 1
             if pnl <= -self.stop_usd:
                 self.close_cycle(positions, "STOP", f"합산손실 ${pnl:.2f} ≤ -{self.stop_usd:.0f}")
                 return
@@ -662,7 +672,7 @@ class Bot:
             self.try_add(positions, tick)
             # ④ 트레일링
             self.update_trail(positions, tick)
-            save_state(self.state_path, self.st)
+            self.save_throttled()
             return
 
         # ⑤ 신규 신호
