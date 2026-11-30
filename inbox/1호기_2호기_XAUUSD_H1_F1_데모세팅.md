@@ -15,6 +15,8 @@
 > - **`inbox/XAUUSD_H1_F1_Breakout_Demo.mq4`** — 이 문서의 1시간봉 F1 돌파 봇과 **같은 로직** (1호기: 매직 520001 / 2호기: 매직 520002)
 > - `inbox/XAUUSD_H4_DoubleBB_Demo.mq4` — 4시간봉 더블볼린저 봇(별건)의 MT4 판
 >
+> **파일 받기(raw):** https://raw.githubusercontent.com/a90915719-hue/ai-shorts-1/main/inbox/XAUUSD_H1_F1_Breakout_Demo.mq4  ← 브라우저에서 열리면 `Ctrl+S` 로 `XAUUSD_H1_F1_Breakout_Demo.mq4` 이름으로 저장하세요.
+>
 > **설치:** `MT4 → 파일 → 데이터 폴더 열기 → MQL4 → Experts` 폴더에 `.mq4` 파일을 복사한 뒤,
 > MetaEditor에서 열고 **F7(컴파일)** → 오류 0 확인 → XAUUSD **H1 차트**에 끌어다 놓고 **"자동매매 허용"** 체크.
 > 두 EA는 매직넘버가 달라 **같은 MT4 터미널에서 동시에 돌려도 서로 섞이지 않습니다**(4시간봉 EA는 H4 차트, 이 EA는 H1 차트).
