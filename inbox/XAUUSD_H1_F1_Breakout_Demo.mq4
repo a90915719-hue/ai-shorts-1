@@ -685,9 +685,11 @@ int OnInit()
       Print("[주의] 계약단위가 100oz/랏이 아닙니다: ", DoubleToString(g_contractSize, 2),
             " oz/랏 — 0.01랏이 1oz 가 아닙니다. 백테스트와 조건이 달라집니다.");
 
-   g_lastBar = iTime(NULL, PERIOD_H1, 0);
+   datetime bar0now = iTime(NULL, PERIOD_H1, 0);
+   g_lastBar = bar0now;
    double storedBar = GetGV("lastbar");
    if(storedBar > 0.0) g_lastBar = (datetime)storedBar;
+   if(g_lastBar > bar0now) g_lastBar = bar0now;   // 시계가 앞서 저장된 경우 대비
    SetGV("lastbar", (double)g_lastBar);
 
    ResetTrade();

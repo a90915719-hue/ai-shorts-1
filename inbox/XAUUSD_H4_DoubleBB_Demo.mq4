@@ -469,7 +469,7 @@ void LogOrder(string action, int dir, double lots, double price, double spread,
    AppendLine(LogFileName("orders"), header, line);
 }
 
-void LogCycle(string reason, string note, double pnl)
+void LogCycle(string reason, string note, double pnl, double totOz)
 {
    string header = "cycle_id,dir,open_srv,close_srv,bars_held,adds,total_oz,atr_signal,spacing_usd,avg_entry,exit_reason,pnl_realized,be_tp,trail_lvl,max_float_loss,max_float_profit,equity_after,note";
    string line = IntegerToString(g_cyc.id) + ","
@@ -478,7 +478,7 @@ void LogCycle(string reason, string note, double pnl)
                  + TimeToString(TimeCurrent(), TIME_DATE | TIME_SECONDS) + ","
                  + IntegerToString(BarsHeld()) + ","
                  + IntegerToString(g_cyc.entries - 1) + ","
-                 + DoubleToString(TotalOz(), 2) + ","
+                 + DoubleToString(totOz, 2) + ","
                  + DoubleToString(g_cyc.atr, 2) + ","
                  + DoubleToString(g_cyc.spacing, 2) + ","
                  + DoubleToString(g_cyc.avgEntry, g_digits) + ","
@@ -681,6 +681,8 @@ void CloseCycle(string reason, string note)
    int tickets[];
    int n = CollectTickets(tickets);
    double pnlFloat = CyclePnL();
+   double totOz = TotalOz();
+   if(totOz <= 0.0) totOz = (g_cyc.entries >= 2) ? 3.0 : 1.0;
 
    for(int i = 0; i < n; i++)
    {
@@ -696,7 +698,7 @@ void CloseCycle(string reason, string note)
    double pnlReal = RealizedPnL(TimeCurrent() - 3600, cnt);
    double pnl = (cnt > 0) ? pnlReal : pnlFloat;
 
-   LogCycle(reason, note, pnl);
+   LogCycle(reason, note, pnl, totOz);
    Print("[청산] ", reason, " · 손익 $", DoubleToString(pnl, 2), " (청산직전 $", DoubleToString(pnlFloat, 2),
          ") · 물타기 ", IntegerToString(g_cyc.entries - 1), "회 · ", note);
    DeleteState();
@@ -758,9 +760,11 @@ int OnInit()
       Print("[주의] 계약단위가 100oz/랏이 아닙니다: ", DoubleToString(g_contractSize, 2),
             " oz/랏 — 0.01랏이 1oz 가 아닙니다. 랏 계산은 실제 계약단위로 맞췄지만 백테스트와 조건이 달라집니다.");
 
-   g_lastBar = iTime(NULL, PERIOD_H4, 0);
+   datetime bar0now = iTime(NULL, PERIOD_H4, 0);
+   g_lastBar = bar0now;
    double storedBar = GetGV("lastbar");
    if(storedBar > 0.0) g_lastBar = (datetime)storedBar;
+   if(g_lastBar > bar0now) g_lastBar = bar0now;   // 시계가 앞서 저장된 경우 대비
    SetGV("lastbar", (double)g_lastBar);
 
    ResetCycle();
