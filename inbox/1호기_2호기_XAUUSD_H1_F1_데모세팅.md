@@ -15,6 +15,13 @@
 > - **`inbox/XAUUSD_H1_F1_Breakout_Demo.mq4`** — 이 문서의 1시간봉 F1 돌파 봇과 **같은 로직** (1호기: 매직 520001 / 2호기: 매직 520002)
 > - `inbox/XAUUSD_H4_DoubleBB_Demo.mq4` — 4시간봉 더블볼린저 봇(별건)의 MT4 판
 >
+> ## 🆕 2026-12-02 — 진입 자동 브레이크 판 (이쪽을 쓰세요)
+> **`inbox/XAUUSD_H1_F1_Breakout_FreqFilter_Demo.mq4`** — 위 F1 EA에 **진입 빈도 자동 차단 + 수익 잠금**을 넣은 판입니다. 전략·매직·손절·트레일은 같습니다.
+> 24시간 5회 넘게 진입하면 스스로 신규 진입을 멈추고, 자산이 하루 기준 +50% 오르면 24시간 쉼니다(속성창에서 조절).
+> 기존 EA는 그대로 두었으니, **새로 붙일 때는 기존 EA를 차트에서 빼고 이 파일을 붙이세요**. 열려 있던 포지션은 자동으로 인수합니다.
+> 설명서: `inbox/XAUUSD_H1_F1_자동브레이크_설명.md`
+> **파일 받기(raw):** https://raw.githubusercontent.com/a90915719-hue/ai-shorts-1/main/inbox/XAUUSD_H1_F1_Breakout_FreqFilter_Demo.mq4
+>
 > **파일 받기(raw):** https://raw.githubusercontent.com/a90915719-hue/ai-shorts-1/main/inbox/XAUUSD_H1_F1_Breakout_Demo.mq4  ← 브라우저에서 열리면 `Ctrl+S` 로 `XAUUSD_H1_F1_Breakout_Demo.mq4` 이름으로 저장하세요.
 >
 > **설치:** `MT4 → 파일 → 데이터 폴더 열기 → MQL4 → Experts` 폴더에 `.mq4` 파일을 복사한 뒤,
