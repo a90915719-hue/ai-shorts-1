@@ -161,7 +161,7 @@ bool ValidCCI(double v)
 }
 
 // 이번에 넣을 랏 — 고정(FixedLots) 또는 잔고 복리(RiskUnitUSD 당 0.01랏)
-double LotSize()
+double CalcLots()
 {
    double lots = FixedLots;
    if(UseCompound)
@@ -804,7 +804,7 @@ bool OpenTrade(int dir, double atrVal, double adxVal, double spread)
    if(!CanOpenNewTrade()) return(false);
 
    RefreshRates();
-   double lots = LotSize();
+   double lots = CalcLots();
    double price = (dir > 0) ? MarketInfo(Symbol(), MODE_ASK) : MarketInfo(Symbol(), MODE_BID);
    double slDist = InpATRSL * atrVal;
    double sl = NormalizeDouble(price - dir * slDist, g_digits);
@@ -937,7 +937,7 @@ void UpdateHud()
    if(!InpShowComment) return;
    string s = "";
    s = s + "XAUUSD H1 F1+CCI0 데모 EA · magic " + IntegerToString(InpMagic) + "\n";
-   s = s + "랏 " + DoubleToString(LotSize(), 2)
+   s = s + "랏 " + DoubleToString(CalcLots(), 2)
          + (UseCompound ? " (복리 $" + DoubleToString(RiskUnitUSD, 0) + "당 0.01)" : " (고정)") + "\n";
    s = s + "스프레드 $" + DoubleToString(SpreadNow(), 2) + " / 최대 $" + DoubleToString(InpMaxSpread, 2)
          + " · ADX<" + DoubleToString(InpADXMax, 0) + "\n";
@@ -1049,11 +1049,11 @@ int OnInit()
          " · 트레일 +", DoubleToString(InpTrailTrigger, 1), "→", DoubleToString(InpTrailATR, 1),
          " ATR(잠금 ", DoubleToString(InpTrailLock, 1), ") · CCI(", IntegerToString(InpCCIPeriod),
          ") 0선 청산 ", (InpUseCCIExit ? "ON" : "OFF"), " · ",
-         IntegerToString(InpMaxHoldBars), "봉 시간청산 · ", DoubleToString(LotSize(), 2), "랏 단발");
+         IntegerToString(InpMaxHoldBars), "봉 시간청산 · ", DoubleToString(CalcLots(), 2), "랏 단발");
    Print("랏 설정: ",
          (UseCompound ? ("복리 — 잔고 $" + DoubleToString(RiskUnitUSD, 0) + " 당 0.01랏 (상한 " + DoubleToString(MaxLots, 2) + ")")
                       : ("고정 " + DoubleToString(FixedLots, 2) + "랏")),
-         " · 지금 랏 ", DoubleToString(LotSize(), 2));
+         " · 지금 랏 ", DoubleToString(CalcLots(), 2));
    Print("로그: MQL4/Files/", LogFileName("orders"), " , ", LogFileName("cycles"));
    if(UseFreqFilter)
       Print("자동 브레이크 ON: 24시간 ", MaxTradesPer24h, "회 초과 시 신규 진입 차단(조용히 ",
