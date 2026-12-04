@@ -162,7 +162,7 @@
 📍 Seoul Han River delivery zones, explained
 1) Order in your delivery app and set the pickup point to the park's DELIVERY ZONE (Yeouido, Ttukseom, Banpo and more).
 2) Riders can't enter the park, so meet them at the zone, then walk to your spot.
-3) Chimaeh = chimaek = fried chicken + beer. Bring a mat, and take your trash with you.
+3) Chimaek = fried chicken + beer. Bring a mat, and take your trash with you.
 4) The Banpo Moonlight Rainbow Fountain runs in season (spring to autumn), so check before you go.
 
 More Korea travel guides → https://studiogyeol.kr/korea/
