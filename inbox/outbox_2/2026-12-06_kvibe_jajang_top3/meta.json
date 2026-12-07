@@ -20,7 +20,7 @@
   "fps": 30,
   "voice": "en-US-AriaNeural",
   "sfx_count": 10,
-  "ai_generated_visuals": false,
+  "ai_generated_visuals": true,
   "thumbnail": "thumb.png",
   "link_in_pinned_comment": "https://studiogyeol.kr/korea/"
 }
